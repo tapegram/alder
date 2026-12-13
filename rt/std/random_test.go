@@ -240,7 +240,12 @@ func TestRandomWeighted(t *testing.T) {
 	if got := one(wv{5, "only"}); got != "only" {
 		t.Errorf("one item: %s", got)
 	}
-	// rounding: a t past every weight gives the last
+	// A draw below half the smallest subnormal rounds to zero, even though unit > 0.
+	tiny := RandomWeighted(wv{0, "a"}, []wv{{0, "b"}, {math.SmallestNonzeroFloat64, "c"}})
+	if got := RandomStep(tiny, RandomSeed(3)).Value; got != "c" {
+		t.Errorf("rounded to zero: %s", got)
+	}
+	// rounding: a t past every weight gives the last nonzero weight
 	if got := pickWeighted(1.0000001, wv{0.5, "a"}, []wv{{0.5, "b"}}); got != "b" {
 		t.Errorf("rounding: %s", got)
 	}
@@ -302,6 +307,11 @@ func TestRandomMaxOutput(t *testing.T) {
 		if f, _ := RandomFloatRange(struct{ Min, Max float64 }{0, hi})(s); !(f < hi) {
 			t.Errorf("floatRange 0..%v = %v", hi, f)
 		}
+	}
+	// Subtracting the three nonzero weights leaves a positive rounding residue.
+	g := RandomWeighted(wv{0.4, "a"}, []wv{{0.8, "b"}, {-0.3, "c"}, {0, "d"}, {0, "e"}})
+	if got := RandomStep(g, s); got.Value != "c" || got.Seed != stepped(s) {
+		t.Errorf("weighted rounding fallback: %+v, want c after one step", got)
 	}
 	// and the smallest output: unit stays above 0
 	if unit(0) != 0x1p-53 {

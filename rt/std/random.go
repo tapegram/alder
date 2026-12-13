@@ -202,8 +202,8 @@ func RandomWeighted[A any](first struct {
 	}
 }
 
-// pickWeighted walks first :: rest with t = u * total: the first item with t <= |weight|, else
-// t minus |weight| and on; the last item when none is (rounding). All weights zero gives first.
+// pickWeighted walks the nonzero weights with t = u * total. Pick the first item with
+// t <= |weight|, otherwise subtract |weight| and continue. All zero gives first.
 func pickWeighted[A any](u float64, first struct {
 	Weight float64
 	Value  A
@@ -219,17 +219,23 @@ func pickWeighted[A any](u float64, first struct {
 		return first.Value
 	}
 	t := float64(u * total) // float64: rounded before the subtractions below (no FMA, see horner)
-	if t <= math.Abs(first.Weight) {
+	if t <= math.Abs(first.Weight) && first.Weight != 0 {
 		return first.Value
 	}
 	t -= math.Abs(first.Weight)
 	for _, w := range rest {
-		if t <= math.Abs(w.Weight) {
+		if t <= math.Abs(w.Weight) && w.Weight != 0 {
 			return w.Value
 		}
 		t -= math.Abs(w.Weight)
 	}
-	return rest[len(rest)-1].Value
+	// Rounding can leave a positive remainder. Fall back to the last nonzero weight.
+	for i := len(rest) - 1; i >= 0; i-- {
+		if rest[i].Weight != 0 {
+			return rest[i].Value
+		}
+	}
+	return first.Value
 }
 
 // RandomList is Random.list: n values of g in order; [] and no step when n <= 0.
