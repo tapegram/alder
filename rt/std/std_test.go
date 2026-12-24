@@ -618,6 +618,9 @@ func TestEffects_Http(t *testing.T) {
 		t.Errorf("transport failure: %+v, %v; want Err with status 0 and a message", got, err)
 	}
 	eq(t, "trace", env.Trace, []string{"Http.get", "Http.post", "Http.get", "Http.get"})
+	eq(t, "status", HttpStatus(rt.HttpError{Status: 418, Message: "short and stout"}), int64(418))
+	eq(t, "message", HttpMessage(rt.HttpError{Status: 418, Message: "short and stout"}), "short and stout")
+	eq(t, "no response status", HttpStatus(rt.HttpError{Message: "dial tcp: refused"}), int64(0))
 }
 
 // Url.external keeps only absolute http(s) URLs, paths of this site and fragments; every other URL is "#"

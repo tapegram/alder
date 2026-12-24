@@ -260,6 +260,9 @@ var StdCalls = map[string]string{
 	// Url
 	"Url.external": "std.UrlExternal",
 	"Url.absolute": "std.UrlAbsolute",
+	// HttpError accessors
+	"Http.status":  "std.HttpStatus",
+	"Http.message": "std.HttpMessage",
 	// effects
 	"Session.put": "std.SessionPut",
 	"Log.info":    "std.LogInfo",

@@ -1012,6 +1012,39 @@ func TestStdValues(t *testing.T) {
 `)
 }
 
+// Http.status and Http.message read the status and message of an Http.HttpError.
+func TestGen_RunHTTPErrorAccessors(t *testing.T) {
+	files := emitSource(t, map[string]string{"M.alder": `module M
+
+statusOf : Http.HttpError -> Int
+statusOf e = Http.status e
+
+messageOf : Http.HttpError -> Text
+messageOf e = Http.message e
+`})
+	runGo(t, files, `package app
+
+import (
+	"testing"
+
+	"alder/rt"
+)
+
+func TestHTTPErrorAccessors(t *testing.T) {
+	e := rt.HttpError{Status: 404, Message: "not found"}
+	if got := M__statusOf(e); got != 404 {
+		t.Errorf("statusOf = %d, want 404", got)
+	}
+	if got := M__messageOf(e); got != "not found" {
+		t.Errorf("messageOf = %q, want not found", got)
+	}
+	if got := M__statusOf(rt.HttpError{Message: "dial tcp: refused"}); got != 0 {
+		t.Errorf("statusOf with no response = %d, want 0", got)
+	}
+}
+`)
+}
+
 // A route passed as a value is clicked; a generic component takes its props at the instance's
 // types; a Let around HTML is used.
 func TestGen_HTMLDynamic(t *testing.T) {
