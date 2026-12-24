@@ -2205,7 +2205,34 @@ type HttpError
 Why a request did not give a 2xx response: the status and the body (or the error text).
 
 The status is 0 when there was no response at all, such as a refused connection or a timeout. It is
-always written qualified, as `Http.HttpError`.
+always written qualified, as `Http.HttpError`. Read the two parts with `Http.status` and
+`Http.message`.
+
+### `Http.status`
+
+```alder fragment
+status : HttpError -> Int
+```
+
+The status code of a failed response, or 0 when there was no response at all.
+
+```alder fragment
+Http.get { url: "https://example.com/missing" }
+  |> Task.map (Result.mapErr Http.status)
+```
+
+### `Http.message`
+
+```alder fragment
+message : HttpError -> Text
+```
+
+The body of a failed response, or the error text when there was no response at all.
+
+```alder fragment
+Http.get { url: "https://example.com/missing" }
+  |> Task.map (Result.mapErr Http.message)
+```
 
 ### `Http.get`
 

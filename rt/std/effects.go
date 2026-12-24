@@ -180,6 +180,12 @@ func HttpPost(r struct{ Url, Body string }) eff.Task[rt.Result[rt.HttpError, str
 	})
 }
 
+// HttpStatus is Http.status: the response status code, or 0 when there was no response.
+func HttpStatus(e rt.HttpError) int64 { return e.Status }
+
+// HttpMessage is Http.message: the response body, or the error text when there was no response.
+func HttpMessage(e rt.HttpError) string { return e.Message }
+
 func httpDo(e *eff.Env, method, url string, body io.Reader) rt.Result[rt.HttpError, string] {
 	ctx := e.Ctx
 	if ctx == nil {
